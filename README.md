@@ -73,8 +73,7 @@ Since each client session has its own worker thread and authorizer socket, multi
 4. Public Test Results
 
 The following table summarizes the public tests executed using the Python test script located in the tests/test_gateway.py directory.
-Test execution summary:
-----------------------------------------------------------------------
+
 Test	Result
 P1: A request and response through the gateway	... ok<br>
 P2: Multiple messages on one connection	... ok<br>
@@ -82,7 +81,8 @@ P3: Two concurrent clients	... ok<br>
 P4: Disconnect and reconnect	... ok<br>
 P5: Binary byte preservation	... ok<br>
 
-
+Test execution summary:
+----------------------------------------------------------------------
 Ran 5 tests in 1.284s
 
 OK
