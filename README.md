@@ -48,38 +48,43 @@ to grade.
 ## Questions
 Answer in your own words. Each question is worth 5 points.
 
-1-A FIXED field contains only five bytes, but its specification requires six. Why is it unsafe to call substr(offset, 6) without first checking the
-remaining length? Describe a safe bounds check.
-Calling substr(offset, 6) without checking can try to read more bytes than are available. This can cause the parser to accept incomplete data or fail unexpectedly.
+**Question 1**  
+A FIXED field contains only five bytes, but its specification requires six. Why is it unsafe to call `substr(offset, 6)` without first checking the remaining length? Describe a safe bounds check.
+
+**Answer:**
+Calling `substr(offset, 6)` without checking can try to read more bytes than are available. This can cause the parser to accept incomplete data or fail unexpectedly.
 A safe check look like this:
+
+```cpp
 if (offset > wire.size() || 6 > wire.size() - offset)
     throw ParseError("Truncated field");
-<br>
-2-Why can if (offset + length > wire.size()) be an unsafe bounds check when
-offset and length use std::size_t? Write an equivalent check that
-avoids integer overflow.
-Because std::size_t is an unsigned type, adding two large values can cause integer overflow. The result could be smaller than expected, making the check incorrect.
+```
+**Question 2**  
+Why can `if (offset + length > wire.size())` be an unsafe bounds check when `offset` and `length` use `std::size_t`? Write an equivalent check that avoids integer overflow.
+
+**Answer:**
+Because `std::size_t` is an unsigned type, adding two large values can cause integer overflow. The result could be smaller than expected, making the check incorrect.
 A safe check look like this:
+
+```cpp
 if (offset > wire.size() || length > wire.size() - offset)
     throw ParseError("Truncated field");
-<br>
-3-A function copies 24 incoming bytes into char buffer[16]. Explain the
-memory-safety violation and how memory corruption might, under some
-conditions, lead to arbitrary code execution. Name one coding-level defense.
+```
+**Question 3**  
+A function copies 24 incoming bytes into char buffer[16]. Explain the memory-safety violation and how memory corruption might, under some conditions, lead to arbitrary code execution. Name one coding-level defense.
+
+**Answer:**
 This causes a buffer overflow because the buffer only has space for 16 bytes, but 24 bytes are being copied. This can overwrite nearby memory and potentially modify important program data or control information, which under certain conditions could lead to arbitrary code execution.
 One defense is to check the input length before copying and never copy more bytes than the buffer can hold.
-<br>
-4-A parser allocates std::vector<char> buffer(32) and then calls
-std::memcpy(buffer.data(), input, declared_length), where
-declared_length comes from the incoming message. Identify the buffer
-overflow risk and explain which checks must happen before the copy.
-The risk is that declared_length could be greater than the vector's capacity of 32 bytes, causing a buffer overflow.
-Before copying, we must check that the declared length does not exceed the buffer size and that the input actually contains that many bytes.
-<br>
-5-A developer writes std::printf(received_text) to log an ISO 8583 field.
-Explain how an attacker could abuse this format-string injection mistake.
-Why is std::printf("%s", received_text) safer, and what additional
-precautions are needed when logging untrusted strings?
-An attacker could include format specifiers such as %x or %n in the incoming text. These can make printf read memory or even write to memory unexpectedly.
-Using std::printf("%s", received_text) is safer because the input is treated as text instead of a format string.
+**Question 4**  
+A parser allocates std::vector<char> buffer(32) and then calls std::memcpy(buffer.data(), input, declared_length), where declared_length comes from the incoming message. Identify the buffer overflow risk and explain which checks must happen before the copy.
+
+**Answer:**
+The risk is that declared_length could be greater than the vector's capacity of 32 bytes, causing a buffer overflow. Before copying, we must check that the declared length does not exceed the buffer size and that the input actually contains that many bytes.
+
+**Question 5**  
+A developer writes std::printf(received_text) to log an ISO 8583 field. Explain how an attacker could abuse this format-string injection mistake. Why is std::printf("%s", received_text) safer, and what additional precautions are needed when logging untrusted strings?
+
+**Answer:**
+An attacker could include format specifiers such as %x or %n in the incoming text. These can make printf read memory or even write to memory unexpectedly. Using std::printf("%s", received_text) is safer because the input is treated as text instead of a format string.
 We should also validate untrusted input, limit its length, and avoid logging sensitive information.
