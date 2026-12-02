@@ -46,7 +46,7 @@ The forwarding loop remains active until the session ends or an error occurs. Th
 
 Since each client session has its own worker thread and authorizer socket, multiple clients can communicate concurrently. An error in one session terminates only that session and does not intentionally affect other active connections.
 
-3. Questions and Answers
+3. Questions and Answers<br>
 1- Why can one recv() return only part of an ISO 8583 message?
     TCP is a byte-stream protocol, not a message-oriented protocol. It does not preserve application-level message boundaries.
     When recv() is called, it returns the bytes currently available in the socket buffer, up to the requested amount.
@@ -73,7 +73,8 @@ Since each client session has its own worker thread and authorizer socket, multi
 4. Public Test Results
 
 The following table summarizes the public tests executed using the Python test script located in the tests/test_gateway.py directory.
-
+Test execution summary:
+----------------------------------------------------------------------
 Test	Result
 P1: A request and response through the gateway	... ok<br>
 P2: Multiple messages on one connection	... ok<br>
@@ -81,8 +82,7 @@ P3: Two concurrent clients	... ok<br>
 P4: Disconnect and reconnect	... ok<br>
 P5: Binary byte preservation	... ok<br>
 
-Test execution summary:
-----------------------------------------------------------------------
+
 Ran 5 tests in 1.284s
 
 OK
