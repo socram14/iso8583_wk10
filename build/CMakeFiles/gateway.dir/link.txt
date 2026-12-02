@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/gateway.dir/src/main.cpp.o CMakeFiles/gateway.dir/src/gateway.cpp.o CMakeFiles/gateway.dir/src/session.cpp.o CMakeFiles/gateway.dir/src/logger.cpp.o -o gateway  /usr/lib/x86_64-linux-gnu/libboost_system.so.1.74.0 libiso8583_parser.a 

@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/parser_tests.dir/tests/parser_tests.cpp.o -o parser_tests  libiso8583_parser.a 

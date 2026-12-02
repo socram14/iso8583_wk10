@@ -1,85 +1,85 @@
-TCP Gateway – ISO 8583
-1. How to Run the Program
+# Week 10, Day 3 — ISO 8583 Parser (C++17)
 
-From the project root directory, execute:
+This repository begins with the **completed Day 2 TCP gateway**. Its networking
+code is provided so that you can concentrate on the ISO 8583 message parser.
 
-To compile:
+## What you receive
 
-bash
-g++ src/gateway.cpp -o bin/gateway
+- `include/iso8583_parser.hpp`: the complete public class interface and its contracts.
+- `src/iso8583_parser.cpp`: function bodies with numbered `TODO` markers.
+- `include/{session,gateway,logger}.hpp` and corresponding `.cpp` files:
+  the working Day 2 reference gateway.
+- `CMakeLists.txt`: builds the gateway and the standalone parser library.
+- `tests/parser_tests.cpp`: public tests for the parser.
+- `Day_03_Student_Worksheet.md`: assignment and five secure-coding questions.
 
+## Build
 
-To test:
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-python3 tests/test_gateway.py --gateway-cmd './bin/gateway {listen} {authorizer}'
+The starter **compiles**, but the parser tests intentionally fail until the
+`TODO` implementations are complete.
 
+## Important boundaries
 
-To execute:
+1. The parser receives an entire ISO **payload**. Do not include the two-byte
+   TCP length header in `Iso8583Parser::parse()`.
+2. Use the NIBSS POS Interface v1.16 specification supplied in the lab.
+   Never assume that another ISO 8583 profile has identical field formats.
+   The [official NIBSS specification](https://nibss-plc.com.ng/wp-content/uploads/2023/03/pos-interface-specification-ver-1-161.pdf)
+   is also available online.
+3. The bitmap in this exercise uses 16 ASCII hexadecimal characters per
+   64-bit bitmap. Support primary and secondary bitmaps.
+4. Only decode fields. No Luhn checks, authorization logic, SQL, or response
+   generation is required today.
+5. Do not silently accept truncated data, unknown fields or leftover bytes.
+   Throw `ParseError` and do not return partial results.
+6. The Day 2 gateway continues forwarding bytes unchanged. The parser is a
+   separate component; do not modify transaction contents while parsing.
 
-./bin/gateway <listen_ip:port> <authorizer_ip:port>
+Keep the given class and function signatures. Automated grading calls them
+directly, so replacing the interface will make otherwise working code harder
+to grade.
 
+## Questions
+Answer in your own words. Each question is worth 5 points.
 
-Example:
-
-./bin/gateway 127.0.0.1:5000 127.0.0.1:6000
-
-
-In this example, the gateway listens for client connections on 127.0.0.1:5000 and forwards their data to the authorizer at 127.0.0.1:6000.
-
-2. Connection Ownership and Concurrency
-
-The gateway uses a multithreaded architecture. The main thread owns the listening socket and continuously accepts incoming client connections.
-
-Whenever a client connects, the gateway creates a dedicated worker thread to handle that session.
-
-Each worker thread owns two connected sockets:
-
-One accepted socket for communication with its client.
-One outgoing socket dedicated to that client's authorizer connection.
-
-The worker uses poll() to monitor both sockets and forwards received bytes in both directions without modifying them.
-
-The forwarding loop remains active until the session ends or an error occurs. The send_all() function handles partial writes by repeatedly calling send() until all bytes have been forwarded or an error occurs.
-
-Since each client session has its own worker thread and authorizer socket, multiple clients can communicate concurrently. An error in one session terminates only that session and does not intentionally affect other active connections.
-
-3. Questions and Answers<br>
-1- Why can one recv() return only part of an ISO 8583 message?
-    TCP is a byte-stream protocol, not a message-oriented protocol. It does not preserve application-level message boundaries.
-    When recv() is called, it returns the bytes currently available in the socket buffer, up to the requested amount.
-    Therefore, an ISO 8583 message may arrive in several separate reads, or multiple messages may arrive in a single read. The application must not assume that one recv() corresponds to one complete ISO 8583 message.
-
-2- What is the difference between the listening socket and an accepted socket?
-    The listening socket waits for incoming connection requests. It is created using socket(), associated with an IP address and port using bind(), and placed into listening mode using listen().
-    When a client connects, accept() returns a new socket dedicated to communication with that specific client.
-    The listening socket continues accepting new connections, while the accepted socket handles data exchange with an individual client.
-
-3- Why does a successful send() not always mean that all requested bytes were sent?
-    The send() function may transmit fewer bytes than requested because of socket buffer limitations or operating system constraints. A successful call indicates how many bytes were accepted for sending, not necessarily that the entire requested buffer was transmitted.
-    For this reason, the gateway implements send_all(), which repeatedly calls send() until all bytes have been accepted or an error occurs.
-
-4- How can the gateway serve several long-lived client connections concurrently?
-    The gateway uses a multithreaded architecture.The main thread continuously accepts incoming connections and creates a separate worker thread for each client.
-    Each worker independently manages its client's socket and its dedicated authorizer socket. This allows multiple client sessions to remain active simultaneously.
-    Within each worker, poll() monitors both sockets so that data can be forwarded in either direction without closing the connection after an individual message.
-
-5- When one authorizer connection fails, what should happen to the other active clients?
-    Only the session associated with the failed authorizer connection should terminate.Its worker thread detects the error, closes both connected sockets, and releases the session resources.Other worker threads continue operating independently, allowing their client sessions to remain active without interruption.
-    This isolation prevents an error in one session from crashing the gateway or disconnecting unrelated clients.
-
-4. Public Test Results
-
-The following table summarizes the public tests executed using the Python test script located in the tests/test_gateway.py directory.
-
-Test	Result
-P1: A request and response through the gateway	... ok<br>
-P2: Multiple messages on one connection	... ok<br>
-P3: Two concurrent clients	... ok<br>
-P4: Disconnect and reconnect	... ok<br>
-P5: Binary byte preservation	... ok<br>
-
-Test execution summary:
-----------------------------------------------------------------------
-Ran 5 tests in 1.284s
-
-OK
+1-A FIXED field contains only five bytes, but its specification requires six. Why is it unsafe to call substr(offset, 6) without first checking the
+remaining length? Describe a safe bounds check.
+Calling substr(offset, 6) without checking can try to read more bytes than are available. This can cause the parser to accept incomplete data or fail unexpectedly.
+A safe check look like this:
+if (offset > wire.size() || 6 > wire.size() - offset)
+    throw ParseError("Truncated field");
+<br>
+2-Why can if (offset + length > wire.size()) be an unsafe bounds check when
+offset and length use std::size_t? Write an equivalent check that
+avoids integer overflow.
+Because std::size_t is an unsigned type, adding two large values can cause integer overflow. The result could be smaller than expected, making the check incorrect.
+A safe check look like this:
+if (offset > wire.size() || length > wire.size() - offset)
+    throw ParseError("Truncated field");
+<br>
+3-A function copies 24 incoming bytes into char buffer[16]. Explain the
+memory-safety violation and how memory corruption might, under some
+conditions, lead to arbitrary code execution. Name one coding-level defense.
+This causes a buffer overflow because the buffer only has space for 16 bytes, but 24 bytes are being copied. This can overwrite nearby memory and potentially modify important program data or control information, which under certain conditions could lead to arbitrary code execution.
+One defense is to check the input length before copying and never copy more bytes than the buffer can hold.
+<br>
+4-A parser allocates std::vector<char> buffer(32) and then calls
+std::memcpy(buffer.data(), input, declared_length), where
+declared_length comes from the incoming message. Identify the buffer
+overflow risk and explain which checks must happen before the copy.
+The risk is that declared_length could be greater than the vector's capacity of 32 bytes, causing a buffer overflow.
+Before copying, we must check that the declared length does not exceed the buffer size and that the input actually contains that many bytes.
+<br>
+5-A developer writes std::printf(received_text) to log an ISO 8583 field.
+Explain how an attacker could abuse this format-string injection mistake.
+Why is std::printf("%s", received_text) safer, and what additional
+precautions are needed when logging untrusted strings?
+An attacker could include format specifiers such as %x or %n in the incoming text. These can make printf read memory or even write to memory unexpectedly.
+Using std::printf("%s", received_text) is safer because the input is treated as text instead of a format string.
+We should also validate untrusted input, limit its length, and avoid logging sensitive information.

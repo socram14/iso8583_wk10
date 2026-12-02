@@ -1,0 +1,83 @@
+Start testing: Dec 02 22:33 UTC
+----------------------------------------------------------
+1/5 Testing: parser_fixed
+1/5 Test: parser_fixed
+Command: "/workspace/build/parser_tests" "fixed"
+Directory: /workspace/build
+"parser_fixed" start time: Dec 02 22:33 UTC
+Output:
+----------------------------------------------------------
+PASS fixed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"parser_fixed" end time: Dec 02 22:33 UTC
+"parser_fixed" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: parser_llvar
+2/5 Test: parser_llvar
+Command: "/workspace/build/parser_tests" "llvar"
+Directory: /workspace/build
+"parser_llvar" start time: Dec 02 22:33 UTC
+Output:
+----------------------------------------------------------
+PASS llvar
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"parser_llvar" end time: Dec 02 22:33 UTC
+"parser_llvar" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: parser_lllvar
+3/5 Test: parser_lllvar
+Command: "/workspace/build/parser_tests" "lllvar"
+Directory: /workspace/build
+"parser_lllvar" start time: Dec 02 22:33 UTC
+Output:
+----------------------------------------------------------
+PASS lllvar
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"parser_lllvar" end time: Dec 02 22:33 UTC
+"parser_lllvar" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: parser_bitmap
+4/5 Test: parser_bitmap
+Command: "/workspace/build/parser_tests" "bitmap"
+Directory: /workspace/build
+"parser_bitmap" start time: Dec 02 22:33 UTC
+Output:
+----------------------------------------------------------
+PASS bitmap
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"parser_bitmap" end time: Dec 02 22:33 UTC
+"parser_bitmap" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: parser_message
+5/5 Test: parser_message
+Command: "/workspace/build/parser_tests" "message"
+Directory: /workspace/build
+"parser_message" start time: Dec 02 22:33 UTC
+Output:
+----------------------------------------------------------
+PASS message
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"parser_message" end time: Dec 02 22:33 UTC
+"parser_message" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 02 22:33 UTC
