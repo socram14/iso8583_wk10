@@ -11,19 +11,16 @@ g++ src/gateway.cpp -o bin/gateway
 
 To test:
 
-bash
 python3 tests/test_gateway.py --gateway-cmd './bin/gateway {listen} {authorizer}'
 
 
 To execute:
 
-bash
 ./bin/gateway <listen_ip:port> <authorizer_ip:port>
 
 
 Example:
 
-bash
 ./bin/gateway 127.0.0.1:5000 127.0.0.1:6000
 
 
