@@ -1,85 +1,84 @@
-TCP Gateway – ISO 8583
-1. How to Run the Program
+# ISO 8583 - Week 10 Day 4 - Student starter
 
-From the project root directory, execute:
+This is the **complete Day 3 TCP gateway and 57-DE NIBSS parser**, extended with an
+**unfinished Day 4 SQLite RAII wrapper**. You must implement the wrapper and use it
+to persist financial operations. The TCP gateway remains a transparent proxy;
+it must not fabricate responses, apply merchant authorization rules, or change
+forwarded data. See `../worksheet/DAY04_START_HERE.md` and the PDF worksheet
+in that same directory.
 
-To compile:
+## What's provided
 
-bash
-g++ src/gateway.cpp -o bin/gateway
+- Fully working `gateway`, `session`, `logger`, `iso8583_parser` modules
+- `include/database.hpp`, `src/database.cpp` with method bodies marked TODO
+- `schema.sql` plus `tools/init_database.py` to provision a test database
+- Public TCP and persistence acceptance suites
+- Worksheet with general SQL questions and an SQLite C API quick reference
+
+## Start
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build -j2
+ctest --test-dir build --output-on-failure
+python3 tools/init_database.py --db /tmp/day04.sqlite --reset
+ISO8583_DB_PATH=/tmp/day04.sqlite ./build/gateway 127.0.0.1:8500 127.0.0.1:8501
+```
+
+Run the existing gateway regression:
+
+```sh
+python3 tests/test_gateway_integration.py --gateway ./build/gateway
+```
+
+Run the **Day 4** acceptance suite once you have implemented persistence:
+
+```sh
+python3 tests/public/test_persistence.py --gateway ./build/gateway
+```
+
+**Expected starter condition:** build and Day 3 tests pass; the Day 4 tests **fail**
+until the SQLite wrapper and gateway persistence integration are implemented.
+
+## Operating constraints
+
+Each worker must use a separate SQLite connection to the same database file
+selected via `ISO8583_DB_PATH`. Keep binding placeholders named (`:stan`, `:rrn`,
+`:day`); positional bind arguments must use per-statement constants, not magic
+numeric literals. Use the schema and correlation contract specified in the PDF.
+
+All testing uses synthetic data. Never persist raw ISO messages or full PAN,
+Track 2, PIN blocks or DE55 contents.
 
 
-To test:
+## SQL and relational database questions 
 
-python3 tests/test_gateway.py --gateway-cmd './bin/gateway {listen} {authorizer}'
+**Question 1**  
+What is SQL injection? Explain the difference between the SQL statement and its bound parameter values, and why parameterized queries protect against this vulnerability.
 
+**Answer:**  
+SQL injection happens when someone inserts malicious SQL into a query from a provided input. Parameterized queries prevent this by keeping the SQL statement separate from its values, so user input is treated as data and cannot change the query.
 
-To execute:
+**Question 2**  
+Explain the purpose of a primary key and a foreign key in a relational database. Give an example of how each could be used in a transaction-processing system.
 
-./bin/gateway <listen_ip:port> <authorizer_ip:port>
+**Answer:**  
+A primary key uniquely identifies each record, like the id in a transactions table. A foreign key connects records between tables, so it is a primary key from another table, an example is a customer_id that references a customer from the customers table into purchases_table.
 
+**Question 3**  
+A transaction requires two related database updates, but the second one fails. Explain atomicity and how COMMIT and ROLLBACK preserve a consistent result.
 
-Example:
+**Answer:**  
+Atomicity means all database operations succeed together or none are saved. COMMIT saves the changes, while ROLLBACK cancels them if something fails. This prevents incomplete updates.
 
-./bin/gateway 127.0.0.1:5000 127.0.0.1:6000
+**Question 4**  
+Two database clients read the same record and both attempt to update it. What is a lost update? Explain one database-level method of preventing it.
 
+**Answer:**  
+A lost update happens when one client's changes are overwritten by another client's update. It can be prevented with transactions and appropriate locking or isolation, so conflicting updates do not overwrite each other.
 
-In this example, the gateway listens for client connections on 127.0.0.1:5000 and forwards their data to the authorizer at 127.0.0.1:6000.
+**Question 5**  
+A database contains millions of transaction records. Explain how an index can speed up searches by a transaction reference and date, and identify one cost of maintaining indexes.
 
-2. Connection Ownership and Concurrency
-
-The gateway uses a multithreaded architecture. The main thread owns the listening socket and continuously accepts incoming client connections.
-
-Whenever a client connects, the gateway creates a dedicated worker thread to handle that session.
-
-Each worker thread owns two connected sockets:
-
-One accepted socket for communication with its client.
-One outgoing socket dedicated to that client's authorizer connection.
-
-The worker uses poll() to monitor both sockets and forwards received bytes in both directions without modifying them.
-
-The forwarding loop remains active until the session ends or an error occurs. The send_all() function handles partial writes by repeatedly calling send() until all bytes have been forwarded or an error occurs.
-
-Since each client session has its own worker thread and authorizer socket, multiple clients can communicate concurrently. An error in one session terminates only that session and does not intentionally affect other active connections.
-
-3. Questions and Answers<br>
-1- Why can one recv() return only part of an ISO 8583 message?
-    TCP is a byte-stream protocol, not a message-oriented protocol. It does not preserve application-level message boundaries.
-    When recv() is called, it returns the bytes currently available in the socket buffer, up to the requested amount.
-    Therefore, an ISO 8583 message may arrive in several separate reads, or multiple messages may arrive in a single read. The application must not assume that one recv() corresponds to one complete ISO 8583 message.
-
-2- What is the difference between the listening socket and an accepted socket?
-    The listening socket waits for incoming connection requests. It is created using socket(), associated with an IP address and port using bind(), and placed into listening mode using listen().
-    When a client connects, accept() returns a new socket dedicated to communication with that specific client.
-    The listening socket continues accepting new connections, while the accepted socket handles data exchange with an individual client.
-
-3- Why does a successful send() not always mean that all requested bytes were sent?
-    The send() function may transmit fewer bytes than requested because of socket buffer limitations or operating system constraints. A successful call indicates how many bytes were accepted for sending, not necessarily that the entire requested buffer was transmitted.
-    For this reason, the gateway implements send_all(), which repeatedly calls send() until all bytes have been accepted or an error occurs.
-
-4- How can the gateway serve several long-lived client connections concurrently?
-    The gateway uses a multithreaded architecture.The main thread continuously accepts incoming connections and creates a separate worker thread for each client.
-    Each worker independently manages its client's socket and its dedicated authorizer socket. This allows multiple client sessions to remain active simultaneously.
-    Within each worker, poll() monitors both sockets so that data can be forwarded in either direction without closing the connection after an individual message.
-
-5- When one authorizer connection fails, what should happen to the other active clients?
-    Only the session associated with the failed authorizer connection should terminate.Its worker thread detects the error, closes both connected sockets, and releases the session resources.Other worker threads continue operating independently, allowing their client sessions to remain active without interruption.
-    This isolation prevents an error in one session from crashing the gateway or disconnecting unrelated clients.
-
-4. Public Test Results
-
-The following table summarizes the public tests executed using the Python test script located in the tests/test_gateway.py directory.
-
-Test	Result
-P1: A request and response through the gateway	... ok<br>
-P2: Multiple messages on one connection	... ok<br>
-P3: Two concurrent clients	... ok<br>
-P4: Disconnect and reconnect	... ok<br>
-P5: Binary byte preservation	... ok<br>
-
-Test execution summary:
-----------------------------------------------------------------------
-Ran 5 tests in 1.284s
-
-OK
+**Answer:**  
+An index helps the database find records faster without checking every row. For example, an index on stan, rrn, and transaction_date speeds up transaction searches. The downside is that indexes use extra storage and make inserts and updates slightly slower.
