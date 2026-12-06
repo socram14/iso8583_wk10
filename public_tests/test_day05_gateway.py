@@ -10,7 +10,7 @@ import socket
 import sys
 import time
 
-DAY4 = Path(__file__).resolve().parents[1] / 'day05_codec_only/tests/public/test_persistence.py'
+DAY4 = Path(__file__).resolve().parents[1] / 'tests/public/test_persistence.py'
 spec = importlib.util.spec_from_file_location('day4_harness', DAY4)
 day4 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(day4)

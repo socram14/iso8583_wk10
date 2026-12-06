@@ -1,0 +1,36 @@
+# CMake generated Testfile for 
+# Source directory: /workspace
+# Build directory: /workspace/day05_codec_only/build
+# 
+# This file includes the relevant testing commands required for 
+# testing this directory and lists subdirectories to be tested as well.
+add_test(parser_complete "/workspace/day05_codec_only/build/test_parser")
+set_tests_properties(parser_complete PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;19;add_test;/workspace/CMakeLists.txt;0;")
+add_test(composer_complete "/workspace/day05_codec_only/build/test_compose")
+set_tests_properties(composer_complete PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;22;add_test;/workspace/CMakeLists.txt;0;")
+add_test(sqlite_connection "/workspace/day05_codec_only/build/test_database_wrapper" "connection")
+set_tests_properties(sqlite_connection PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;37;add_test;/workspace/CMakeLists.txt;0;")
+add_test(sqlite_bound "/workspace/day05_codec_only/build/test_database_wrapper" "bound")
+set_tests_properties(sqlite_bound PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;37;add_test;/workspace/CMakeLists.txt;0;")
+add_test(sqlite_rollback "/workspace/day05_codec_only/build/test_database_wrapper" "rollback")
+set_tests_properties(sqlite_rollback PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;37;add_test;/workspace/CMakeLists.txt;0;")
+add_test(sqlite_commit "/workspace/day05_codec_only/build/test_database_wrapper" "commit")
+set_tests_properties(sqlite_commit PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;37;add_test;/workspace/CMakeLists.txt;0;")
+add_test(sqlite_moves "/workspace/day05_codec_only/build/test_database_wrapper" "moves")
+set_tests_properties(sqlite_moves PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;37;add_test;/workspace/CMakeLists.txt;0;")
+add_test(sqlite_reject_tail "/workspace/day05_codec_only/build/test_database_wrapper" "reject_tail")
+set_tests_properties(sqlite_reject_tail PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;37;add_test;/workspace/CMakeLists.txt;0;")
+add_test(proxy_tcp_integration "/usr/local/bin/python3" "/workspace/tests/test_gateway_integration.py" "--gateway" "/workspace/day05_codec_only/build/gateway")
+set_tests_properties(proxy_tcp_integration PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;41;add_test;/workspace/CMakeLists.txt;0;")
+add_test(persistence_authorized "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "authorized")
+set_tests_properties(persistence_authorized PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;46;add_test;/workspace/CMakeLists.txt;0;")
+add_test(persistence_declined "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "declined")
+set_tests_properties(persistence_declined PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;46;add_test;/workspace/CMakeLists.txt;0;")
+add_test(persistence_pending "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "pending")
+set_tests_properties(persistence_pending PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;46;add_test;/workspace/CMakeLists.txt;0;")
+add_test(persistence_network "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "network")
+set_tests_properties(persistence_network PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;46;add_test;/workspace/CMakeLists.txt;0;")
+add_test(persistence_reversal "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "reversal")
+set_tests_properties(persistence_reversal PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;46;add_test;/workspace/CMakeLists.txt;0;")
+add_test(persistence_parallel "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "parallel")
+set_tests_properties(persistence_parallel PROPERTIES  _BACKTRACE_TRIPLES "/workspace/CMakeLists.txt;46;add_test;/workspace/CMakeLists.txt;0;")

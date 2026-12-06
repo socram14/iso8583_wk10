@@ -1,0 +1,1 @@
+/usr/bin/c++ -g CMakeFiles/test_database_wrapper.dir/tests/test_database_wrapper.cpp.o -o test_database_wrapper  libdatabase.a /usr/lib/x86_64-linux-gnu/libsqlite3.so 
