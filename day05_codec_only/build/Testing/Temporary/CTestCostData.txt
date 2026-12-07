@@ -1,17 +1,18 @@
-parser_complete 3 0.00318974
-composer_complete 3 0.00128972
-sqlite_connection 3 0.00390338
-sqlite_bound 3 0.00107559
-sqlite_rollback 3 0.000980071
-sqlite_commit 3 0.00171088
-sqlite_moves 3 0.00116979
-sqlite_reject_tail 3 0.0010502
+parser_complete 7 0.00116871
+composer_complete 7 0.000985785
+sqlite_connection 7 0.00126835
+sqlite_bound 7 0.000983927
+sqlite_rollback 7 0.000627772
+sqlite_commit 7 0.000656158
+sqlite_moves 7 0.00161629
+sqlite_reject_tail 7 0.000826736
 proxy_tcp_integration 0 0
-persistence_authorized 3 0.202793
-persistence_declined 3 0.127824
-persistence_pending 3 0.21443
-persistence_network 3 0.193053
-persistence_reversal 3 0.113573
-persistence_parallel 3 0.121872
+persistence_authorized 7 0.0608838
+persistence_declined 7 0.0598371
+persistence_pending 7 0.0523613
+persistence_network 3 0
+persistence_reversal 7 0.0559233
+persistence_parallel 7 0.0665736
 ---
 proxy_tcp_integration
+persistence_network

@@ -1,10 +1,10 @@
-Start testing: Dec 06 01:27 UTC
+Start testing: Dec 07 06:20 UTC
 ----------------------------------------------------------
 1/15 Testing: parser_complete
 1/15 Test: parser_complete
 Command: "/workspace/day05_codec_only/build/test_parser"
 Directory: /workspace/day05_codec_only/build
-"parser_complete" start time: Dec 06 01:27 UTC
+"parser_complete" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS: 57 DEs independently, combined 57-DE message, malformed inputs; 7604 assertions
@@ -12,7 +12,7 @@ PASS: 57 DEs independently, combined 57-DE message, malformed inputs; 7604 asser
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"parser_complete" end time: Dec 06 01:27 UTC
+"parser_complete" end time: Dec 07 06:20 UTC
 "parser_complete" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -20,14 +20,14 @@ Test Passed.
 2/15 Test: composer_complete
 Command: "/workspace/day05_codec_only/build/test_compose"
 Directory: /workspace/day05_codec_only/build
-"composer_complete" start time: Dec 06 01:27 UTC
+"composer_complete" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 <end of output>
-Test time =   0.00 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"composer_complete" end time: Dec 06 01:27 UTC
+"composer_complete" end time: Dec 07 06:20 UTC
 "composer_complete" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -35,7 +35,7 @@ Test Passed.
 3/15 Test: sqlite_connection
 Command: "/workspace/day05_codec_only/build/test_database_wrapper" "connection"
 Directory: /workspace/day05_codec_only/build
-"sqlite_connection" start time: Dec 06 01:27 UTC
+"sqlite_connection" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS connection
@@ -43,7 +43,7 @@ PASS connection
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"sqlite_connection" end time: Dec 06 01:27 UTC
+"sqlite_connection" end time: Dec 07 06:20 UTC
 "sqlite_connection" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -51,15 +51,15 @@ Test Passed.
 4/15 Test: sqlite_bound
 Command: "/workspace/day05_codec_only/build/test_database_wrapper" "bound"
 Directory: /workspace/day05_codec_only/build
-"sqlite_bound" start time: Dec 06 01:27 UTC
+"sqlite_bound" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS bound
 <end of output>
-Test time =   0.00 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"sqlite_bound" end time: Dec 06 01:27 UTC
+"sqlite_bound" end time: Dec 07 06:20 UTC
 "sqlite_bound" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -67,7 +67,7 @@ Test Passed.
 5/15 Test: sqlite_rollback
 Command: "/workspace/day05_codec_only/build/test_database_wrapper" "rollback"
 Directory: /workspace/day05_codec_only/build
-"sqlite_rollback" start time: Dec 06 01:27 UTC
+"sqlite_rollback" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS rollback
@@ -75,7 +75,7 @@ PASS rollback
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"sqlite_rollback" end time: Dec 06 01:27 UTC
+"sqlite_rollback" end time: Dec 07 06:20 UTC
 "sqlite_rollback" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -83,15 +83,15 @@ Test Passed.
 6/15 Test: sqlite_commit
 Command: "/workspace/day05_codec_only/build/test_database_wrapper" "commit"
 Directory: /workspace/day05_codec_only/build
-"sqlite_commit" start time: Dec 06 01:27 UTC
+"sqlite_commit" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS commit
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"sqlite_commit" end time: Dec 06 01:27 UTC
+"sqlite_commit" end time: Dec 07 06:20 UTC
 "sqlite_commit" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -99,15 +99,15 @@ Test Passed.
 7/15 Test: sqlite_moves
 Command: "/workspace/day05_codec_only/build/test_database_wrapper" "moves"
 Directory: /workspace/day05_codec_only/build
-"sqlite_moves" start time: Dec 06 01:27 UTC
+"sqlite_moves" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS moves
 <end of output>
-Test time =   0.00 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"sqlite_moves" end time: Dec 06 01:27 UTC
+"sqlite_moves" end time: Dec 07 06:20 UTC
 "sqlite_moves" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -115,15 +115,15 @@ Test Passed.
 8/15 Test: sqlite_reject_tail
 Command: "/workspace/day05_codec_only/build/test_database_wrapper" "reject_tail"
 Directory: /workspace/day05_codec_only/build
-"sqlite_reject_tail" start time: Dec 06 01:27 UTC
+"sqlite_reject_tail" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 PASS reject_tail
 <end of output>
-Test time =   0.00 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"sqlite_reject_tail" end time: Dec 06 01:27 UTC
+"sqlite_reject_tail" end time: Dec 07 06:20 UTC
 "sqlite_reject_tail" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -131,7 +131,7 @@ Test Passed.
 9/15 Test: proxy_tcp_integration
 Command: "/usr/local/bin/python3" "/workspace/tests/test_gateway_integration.py" "--gateway" "/workspace/day05_codec_only/build/gateway"
 Directory: /workspace/day05_codec_only/build
-"proxy_tcp_integration" start time: Dec 06 01:27 UTC
+"proxy_tcp_integration" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
 Traceback (most recent call last):
@@ -145,10 +145,10 @@ Traceback (most recent call last):
            ^^^^^^^^^^^^^^^
 AssertionError: gateway changed bytes
 <end of output>
-Test time =   0.61 sec
+Test time =   0.64 sec
 ----------------------------------------------------------
 Test Failed.
-"proxy_tcp_integration" end time: Dec 06 01:27 UTC
+"proxy_tcp_integration" end time: Dec 07 06:20 UTC
 "proxy_tcp_integration" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -156,17 +156,17 @@ Test Failed.
 10/15 Test: persistence_authorized
 Command: "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "authorized"
 Directory: /workspace/day05_codec_only/build
-"persistence_authorized" start time: Dec 06 01:27 UTC
+"persistence_authorized" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
-DATABASE_READY path=/tmp/day04-pub-cnhrt0f1/transactions.sqlite wal=wal rows=0
+DATABASE_READY path=/tmp/day04-pub-xwg97xrr/transactions.sqlite wal=wal rows=0
 PASS authorized
 PUBLIC: 1/1 scenarios passed
 <end of output>
-Test time =   0.61 sec
+Test time =   0.43 sec
 ----------------------------------------------------------
 Test Passed.
-"persistence_authorized" end time: Dec 06 01:27 UTC
+"persistence_authorized" end time: Dec 07 06:20 UTC
 "persistence_authorized" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -174,17 +174,17 @@ Test Passed.
 11/15 Test: persistence_declined
 Command: "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "declined"
 Directory: /workspace/day05_codec_only/build
-"persistence_declined" start time: Dec 06 01:27 UTC
+"persistence_declined" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
-DATABASE_READY path=/tmp/day04-pub-44pz9ux_/transactions.sqlite wal=wal rows=0
+DATABASE_READY path=/tmp/day04-pub-6l33riev/transactions.sqlite wal=wal rows=0
 PASS declined
 PUBLIC: 1/1 scenarios passed
 <end of output>
-Test time =   0.38 sec
+Test time =   0.42 sec
 ----------------------------------------------------------
 Test Passed.
-"persistence_declined" end time: Dec 06 01:27 UTC
+"persistence_declined" end time: Dec 07 06:20 UTC
 "persistence_declined" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -192,17 +192,17 @@ Test Passed.
 12/15 Test: persistence_pending
 Command: "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "pending"
 Directory: /workspace/day05_codec_only/build
-"persistence_pending" start time: Dec 06 01:27 UTC
+"persistence_pending" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
-DATABASE_READY path=/tmp/day04-pub-svhb80c1/transactions.sqlite wal=wal rows=0
+DATABASE_READY path=/tmp/day04-pub-bajf5211/transactions.sqlite wal=wal rows=0
 PASS pending
 PUBLIC: 1/1 scenarios passed
 <end of output>
-Test time =   0.64 sec
+Test time =   0.37 sec
 ----------------------------------------------------------
 Test Passed.
-"persistence_pending" end time: Dec 06 01:27 UTC
+"persistence_pending" end time: Dec 07 06:20 UTC
 "persistence_pending" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -210,17 +210,17 @@ Test Passed.
 13/15 Test: persistence_network
 Command: "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "network"
 Directory: /workspace/day05_codec_only/build
-"persistence_network" start time: Dec 06 01:27 UTC
+"persistence_network" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
-DATABASE_READY path=/tmp/day04-pub-lsngyimk/transactions.sqlite wal=wal rows=0
-PASS network
-PUBLIC: 1/1 scenarios passed
+DATABASE_READY path=/tmp/day04-pub-mq324xno/transactions.sqlite wal=wal rows=0
+FAIL network EOFError('premature EOF')
+PUBLIC: 0/1 scenarios passed
 <end of output>
-Test time =   0.58 sec
+Test time =   0.44 sec
 ----------------------------------------------------------
-Test Passed.
-"persistence_network" end time: Dec 06 01:27 UTC
+Test Failed.
+"persistence_network" end time: Dec 07 06:20 UTC
 "persistence_network" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -228,17 +228,17 @@ Test Passed.
 14/15 Test: persistence_reversal
 Command: "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "reversal"
 Directory: /workspace/day05_codec_only/build
-"persistence_reversal" start time: Dec 06 01:27 UTC
+"persistence_reversal" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
-DATABASE_READY path=/tmp/day04-pub-i3apy3va/transactions.sqlite wal=wal rows=0
+DATABASE_READY path=/tmp/day04-pub-utl6b21w/transactions.sqlite wal=wal rows=0
 PASS reversal
 PUBLIC: 1/1 scenarios passed
 <end of output>
-Test time =   0.34 sec
+Test time =   0.39 sec
 ----------------------------------------------------------
 Test Passed.
-"persistence_reversal" end time: Dec 06 01:27 UTC
+"persistence_reversal" end time: Dec 07 06:20 UTC
 "persistence_reversal" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -246,18 +246,18 @@ Test Passed.
 15/15 Test: persistence_parallel
 Command: "/usr/local/bin/python3" "/workspace/tests/public/test_persistence.py" "--gateway" "/workspace/day05_codec_only/build/gateway" "--case" "parallel"
 Directory: /workspace/day05_codec_only/build
-"persistence_parallel" start time: Dec 06 01:27 UTC
+"persistence_parallel" start time: Dec 07 06:20 UTC
 Output:
 ----------------------------------------------------------
-DATABASE_READY path=/tmp/day04-pub-0zqjkt3s/transactions.sqlite wal=wal rows=0
+DATABASE_READY path=/tmp/day04-pub-3mldolwg/transactions.sqlite wal=wal rows=0
 PASS parallel
 PUBLIC: 1/1 scenarios passed
 <end of output>
-Test time =   0.37 sec
+Test time =   0.47 sec
 ----------------------------------------------------------
 Test Passed.
-"persistence_parallel" end time: Dec 06 01:27 UTC
+"persistence_parallel" end time: Dec 07 06:20 UTC
 "persistence_parallel" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 06 01:27 UTC
+End testing: Dec 07 06:20 UTC

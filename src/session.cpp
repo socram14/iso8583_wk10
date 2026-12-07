@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <memory>
 #include <string_view>
+#include <chrono>
 #include <utility>
 
 namespace payment_gateway {
@@ -19,6 +20,46 @@ struct ValidationResult {
     bool technical_error = false;
     std::string response_code;
 };
+using Clock = std::chrono::steady_clock; // Monotonic: only for measuring durations
+
+long long ms_since(Clock::time_point start) {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
+}
+// Timeout in milliseconds from the environment; falls back on missing or invalid values.
+std::chrono::milliseconds env_ms(const char* name, long fallback) {
+    const char* value = std::getenv(name);
+    if (!value || !*value) return std::chrono::milliseconds(fallback);
+    char* end = nullptr;
+    const long parsed = std::strtol(value, &end, 10);
+    const bool ok = *end == '\0' && parsed > 0 && parsed <= 600000;
+    return std::chrono::milliseconds(ok ? parsed : fallback);
+}
+// Escape received text before it reaches the log.
+std::string safe_text(const std::string& value) {
+    static constexpr char hex[] = "0123456789ABCDEF";
+    std::string out;
+    for (unsigned char c : value.substr(0, 8)) {
+        if (c >= 0x20 && c <= 0x7E && c != '\\') out += static_cast<char>(c);
+        else { out += "\\x"; out += hex[c >> 4]; out += hex[c & 0x0F]; }
+    }
+    return out;
+}
+void log_outcome(const std::string& outcome, const std::string& code, Clock::time_point start) {
+    log("outcome=" + outcome + " code=" + (code.empty() ? "none" : safe_text(code)) +
+        " elapsed_ms=" + std::to_string(ms_since(start)));
+}
+std::string decline_reason(const std::string& code) {
+    if (code == "61") return "amount_limit";
+    if (code == "14") return "invalid_pan";
+    if (code == "03") return "unknown_merchant";
+    return "format_error";
+}
+// Responses use request MTI + 10 (0100->0110, 0420->0430).
+std::string correlation_key(const ParsedMessage& m, bool is_request) {
+    std::string mti = m.mti;
+    if (is_request && mti.size() == 4) mti[2] += 1;
+    return mti + "|" + m.fields[11] + "|" + m.fields[37] + "|" + m.fields[13];
+}
 std::string now_utc() {
     const auto t=std::time(nullptr);
     std::tm tm{};
@@ -362,11 +403,11 @@ void Session::observe_frames(std::string& pending,const char* data,std::size_t s
 
             const auto count = std::count(message.present.begin(),message.present.end(),true);
 
-            log(std::string(direction) +" ISO8583 MTI=" + message.mti +" fields=" + std::to_string(count));
+            log(std::string(direction) +" ISO8583 MTI=" + safe_text(message.mti) +" fields=" + std::to_string(count));
 
         }
         catch (const ParseError& error) {
-            log(std::string(direction) +" unparsed ISO8583 frame: " +error.what());
+            log(std::string(direction) +" unparsed ISO8583 frame");
         }
         pending.erase(0,header_size+length);
     }
@@ -375,22 +416,50 @@ Session::Session(asio::io_context& io,tcp::endpoint destination)
     : client_(io),authorizer_(io),destination_(destination) {
     const char* path=std::getenv("ISO8583_DB_PATH");
     if(path && *path) {
-        try {database_=std::make_unique<Database>(path);}
-        catch(const std::exception& error){log(std::string("Database unavailable: ")+error.what());}
+        try {
+            database_=std::make_unique<Database>(path);
+            // Value is a validated integer, never received data.
+            database_->execute_trusted("PRAGMA busy_timeout = " +
+                std::to_string(env_ms("GATEWAY_DB_BUSY_TIMEOUT_MS", 2000).count()));
+        }
+        catch(const std::exception& error){database_.reset();log(std::string("Database unavailable: ")+error.what());}
     }
 }
 tcp::socket& Session::client(){return client_;}
 void Session::start() {
-    boost::system::error_code error;
-    authorizer_.connect(destination_,error);
-    if(error){log("Authorizer connection failed: "+error.message());stop();return;}
-    read_client();read_authorizer();
+    auto self = shared_from_this();
+    auto timer = std::make_shared<asio::steady_timer>(client_.get_executor());
+    auto connected = std::make_shared<bool>(false);
+    const auto started = Clock::now();
+
+    timer->expires_after(env_ms("GATEWAY_CONNECT_TIMEOUT_MS", 3000));
+    timer->async_wait([self, connected, started](const boost::system::error_code& error) {
+        if (error || *connected || self->stopped_) return;
+        log_outcome("connect_timeout", "", started);
+        self->stop();
+    });
+
+    authorizer_.async_connect(destination_,
+        [self, timer, connected, started](const boost::system::error_code& error) {
+            *connected = true;
+            timer->cancel();
+            if (self->stopped_) return;
+            if (error) {
+                log_outcome("connect_failed", "", started);
+                self->stop();
+                return;
+            }
+            self->read_client();
+            self->read_authorizer();
+        });
 }
 void Session::read_client() {
     auto self=shared_from_this();
     client_.async_read_some(asio::buffer(to_authorizer_),[self](const boost::system::error_code& error,std::size_t bytes){
         if(self->stopped_) return;
-        if(error==asio::error::eof){self->client_eof_=true;self->half_close(self->authorizer_);self->finish_if_done();}
+        if(error==asio::error::eof){
+            if(!self->forward_requests_.empty()) log("outcome=truncated_frame direction=request");
+            self->client_eof_=true;self->half_close(self->authorizer_);self->finish_if_done();}
         else if(error){self->stop();}
         else {
             self->forward_requests_.append(self->to_authorizer_.data(), bytes);// Accumulate bytes for forwarding.
@@ -441,6 +510,9 @@ void Session::write_next_request() {
 
     const std::size_t frame_size = header_size + length;
 
+    // A complete framed request is available: start measuring.
+    const auto start = Clock::now();
+
     // Extract one complete frame.
     auto frame = std::make_shared<std::string>(
         forward_requests_.substr(0, frame_size)
@@ -457,11 +529,8 @@ void Session::write_next_request() {
         const std::string payload = frame->substr(header_size, length);
         message = parser.parse(payload);
     }
-    catch (const ParseError& error) {
-        log(
-            std::string("Invalid ISO8583 request: ") +
-            error.what()
-        );
+    catch (const ParseError&) {
+        log_outcome("parse_error", "", start);
         stop();
         return;
     }
@@ -472,20 +541,13 @@ void Session::write_next_request() {
 
     // Technical error: do not forward or generate a business decline.
     if (result.technical_error) {
-        log("Request validation failed due to a technical error");
+        log_outcome("technical_error", "", start);
         stop();
         return;
     }
 
     // Local decline.
     if (!result.valid) {
-        log(
-            "Request locally declined, MTI=" +
-            message.mti +
-            " DE39=" +
-            result.response_code
-        );
-
         // Persist the original request as DECLINED.
         try {
             record_transaction(
@@ -509,6 +571,9 @@ void Session::write_next_request() {
             );
 
             enqueue_client_write(response);
+            // Local rejection ends when the reply is queued.
+            log_outcome("local_decline " + decline_reason(result.response_code),
+                        result.response_code, start);
         }
         catch (const std::exception& error) {
             log(
@@ -536,6 +601,9 @@ void Session::write_next_request() {
         );
     }
 
+    // Bounded wait for the reply. Started before the write so it covers it too.
+    track_request(correlation_key(message, true), start);
+
     // Forward the original, unmodified frame to the Authorizer.
     auto self = shared_from_this();
 
@@ -550,6 +618,7 @@ void Session::write_next_request() {
                 return;
 
             if (error) {
+                self->abandon_in_flight("upstream_write_failed");
                 self->stop();
                 return;
             }
@@ -565,7 +634,11 @@ void Session::read_authorizer() {
     auto self=shared_from_this();
     authorizer_.async_read_some(asio::buffer(to_client_),[self](const boost::system::error_code& error,std::size_t bytes){
         if(self->stopped_)return;
-        if(error==asio::error::eof){self->authorizer_eof_=true;self->finish_if_done();}
+        if(error==asio::error::eof){
+            if(!self->forward_responses_.empty()) log("outcome=truncated_frame direction=response");
+            self->abandon_in_flight("upstream_closed_without_response");
+            self->authorizer_eof_=true;self->finish_if_done();
+        }
         else if(error){self->stop();}
         else {
             // Accumulate bytes for forwarding
@@ -622,16 +695,61 @@ void Session::write_next_response() {
         // Remove the extracted frame from the forwarding buffer
         forward_responses_.erase(0, frame_size);
 
-        // Queue the frame for delivery to the client
-        enqueue_client_write(frame);
+        // Queue the frame; the measurement ends once it has been sent
+        enqueue_client_write(frame, match_response(frame->substr(header_size)));
 
         // Continue processing any additional complete frames
     }
 }
-void Session::enqueue_client_write(std::shared_ptr<std::string> frame) {
+void Session::track_request(const std::string& key, std::chrono::steady_clock::time_point start) {
+    auto request = std::shared_ptr<InFlight>(
+        new InFlight{start, asio::steady_timer(client_.get_executor())});
+
+    const auto previous = in_flight_.find(key);
+    if (previous != in_flight_.end()) previous->second->timer.cancel();
+    in_flight_[key] = request;
+
+    request->timer.expires_after(env_ms("GATEWAY_UPSTREAM_TIMEOUT_MS", 5000));
+    auto self = shared_from_this();
+    request->timer.async_wait([self, request, key](const boost::system::error_code& error) {
+        if (error || self->stopped_) return;
+        const auto it = self->in_flight_.find(key);
+        if (it == self->in_flight_.end() || it->second != request) return; // Already answered
+        // Not an approval, and the authorizer may have processed it: the row stays PENDING.
+        log_outcome("upstream_timeout", "", request->start);
+        self->in_flight_.erase(it);
+        self->abandon_in_flight("abandoned_session_closed");
+        self->stop();
+    });
+}
+std::function<void()> Session::match_response(const std::string& payload) {
+    static const Iso8583Parser parser{};
+    try {
+        const ParsedMessage message = parser.parse(payload);
+        const auto it = in_flight_.find(correlation_key(message, false));
+        if (it == in_flight_.end()) return {};
+        const auto start = it->second->start;
+        const std::string code = message.fields[39];
+        it->second->timer.cancel();
+        in_flight_.erase(it);
+        return [start, code]() { log_outcome("forwarded", code, start); };
+    }
+    catch (const ParseError&) {
+        return {}; // Already logged by observe_frames
+    }
+}
+// Log and cancel every request that will never be matched with a reply.
+void Session::abandon_in_flight(const char* outcome) {
+    for (auto& entry : in_flight_) {
+        log_outcome(outcome, "", entry.second->start);
+        entry.second->timer.cancel();
+    }
+    in_flight_.clear();
+}
+void Session::enqueue_client_write(std::shared_ptr<std::string> frame, std::function<void()> on_sent) {
     if (stopped_ || !frame) return;
 
-    client_write_queue_.push_back(std::move(frame));
+    client_write_queue_.push_back({std::move(frame), std::move(on_sent)});
 
     // Start writing only if there is no active write.
     if (!client_write_in_progress_) {
@@ -649,7 +767,7 @@ void Session::write_next_client() {
 
     client_write_in_progress_ = true;
 
-    auto frame = client_write_queue_.front();
+    auto frame = client_write_queue_.front().frame;
     auto self = shared_from_this();
 
     asio::async_write(client_,asio::buffer(*frame),[self, frame](
@@ -663,6 +781,10 @@ void Session::write_next_client() {
                 self->stop();
                 return;
             }
+
+            // The frame reached the client socket.
+            if (self->client_write_queue_.front().on_sent)
+                self->client_write_queue_.front().on_sent();
 
             // Remove the frame that was just written.
             self->client_write_queue_.pop_front();
@@ -699,6 +821,7 @@ void Session::finish_if_done() {
 void Session::stop(){
     if(stopped_)return;
     stopped_=true;
+    abandon_in_flight("abandoned_session_closed"); // Cancels timers so io.run() can return
     boost::system::error_code ignored;
     client_.close(ignored);
     authorizer_.close(ignored);
